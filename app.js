@@ -1,4 +1,4 @@
-﻿const $=id=>document.getElementById(id)
+const $=id=>document.getElementById(id)
 const open=indexedDB.open('tidyspot',1)
 open.onupgradeneeded=()=>open.result.createObjectStore('session')
 const result=req=>new Promise((resolve,reject)=>{
@@ -8,6 +8,7 @@ const result=req=>new Promise((resolve,reject)=>{
 const db=await result(open)
 const store=()=>db.transaction('session','readwrite').objectStore('session')
 let state=await result(store().get(1))||{rooms:[],at:0}
+let writes=0,controller,manualOnly=false
 let history=[],moving=false,busy=false
 const room=()=>state.rooms[state.at]
 const pending=r=>r.tasks.filter(t=>!t.done)
@@ -20,8 +21,14 @@ function change(fn){
 }
 function save(){
   const req=store().put(state,1)
+  const token=String(++writes)
+  document.body.dataset.saving=token
+  req.transaction.oncomplete=()=>{
+    if(document.body.dataset.saving===token)delete document.body.dataset.saving
+  }
   req.transaction.onabort=()=>say('Browser storage full. Changes may be lost on reload.')
   moving=false
+  say('')
   draw()
 }
 function draw(){
@@ -31,19 +38,20 @@ function draw(){
     v.innerHTML=`<div class="photo"><img src="/room.svg" alt="A living room with a mug, shirt and books"><div class="mark" style="left:18%;top:28%;width:18%;height:17%"><span>1</span></div></div>
     <h1>One spot at a time.</h1><p>Choose a few room photos. Start with one small thing you can put away.</p>
     <button class="primary wide" id="add">Choose photos</button><button class="wide" id="demo">Try the sample room</button>
-    <p><small>Photos stay in this browser and go to your own computer for analysis. Clear the session to remove the saved copy.</small></p>`
+    <button class="plain wide" id="offline">Choose photos to mark myself</button><p><small>Photos stay in this browser and go to your own computer for analysis. Clear the session to remove the saved copy.</small></p>`
+    $('offline').onclick=()=>{manualOnly=true;$('files').click()}
     $('demo').onclick=()=>change(()=>state.rooms.push({src:'/room.svg',tasks:[
       ['Take the red mug to the sink.',[180,280,360,450]],['Put the blue shirt in the hamper.',[170,680,420,940]],['Return the books to the shelf.',[590,660,850,875]]
     ].map(([action,box],i)=>({action,box,n:i+1}))}))
   }else{
     const list=pending(r), t=list[0], done=r.tasks.length-list.length
     const [x,y,a,b]=t?.box||[0,0,0,0]
-    v.innerHTML=`<nav><select id="which" aria-label="Current photo">${state.rooms.map((s,i)=>'<option value="'+i+'">Photo '+(i+1)+' · '+pending(s).length+' left</option>').join('')}</select><button class="plain" id="add">Add photos</button></nav>
+    v.innerHTML=`<nav><select id="which" aria-label="Current photo">${state.rooms.map((s,i)=>'<option value="'+i+'">Photo '+(i+1)+' Â· '+pending(s).length+' left</option>').join('')}</select><button class="plain" id="add">Add photos</button></nav>
     <div class="photo" id="frame"><img id="pic" alt="Current room">${t?'<div class="mark"><span>'+t.n+'</span></div>':''}</div>
     <nav><small>${done} of ${r.tasks.length} done</small><button class="plain" id="move" ${t?'':'hidden'}>${moving?'Cancel move':'Move marker'}</button></nav>
     <progress value="${done}" max="${r.tasks.length||1}"></progress>
     <h1 id="action"></h1>
-    <div class="row"><button id="undo" ${history.length?'':'disabled'}>Undo</button>${t?'<button id="skip">Skip</button><button class="primary" id="done">✓ Done</button>':'<button class="primary" id="next">Next photo</button>'}</div>
+    <div class="row"><button id="undo" ${history.length?'':'disabled'}>Undo</button>${t?'<button id="skip">Skip</button><button class="primary" id="done">âœ“ Done</button>':'<button class="primary" id="next">Next photo</button>'}</div>
     <footer><div class="row"><button id="manual" class="plain">Add a task</button><button id="update" ${!t||r.src.startsWith('/')?'hidden':''}>Update photo</button></div></footer>`
     $('pic').src=r.src
     $('which').value=state.at
@@ -68,12 +76,12 @@ function draw(){
       $('skip').onclick=()=>change(()=>{
         r.tasks.splice(r.tasks.indexOf(t),1)
         r.tasks.push(t)
-        if(list.length===1){t.skipped=true;advance()}
+        if(list.length===1)advance()
       })
       $('update').onclick=()=>$('after').click()
     }else $('next').onclick=advance
   }
-  $('add').onclick=()=>$('files').click()
+  $('add').onclick=()=>{manualOnly=false;$('files').click()}
   $('view').inert=busy
   $('clear').disabled=busy
 }
@@ -108,17 +116,21 @@ async function load(input,update){
   const files=Array.from(input.files)
   input.value=''
   if(!files.length)return
+  controller=new AbortController()
+  $('cancel').hidden=manualOnly&&!update
+  $('cancel').onclick=()=>controller.abort()
   busy=true;draw()
   const errors=[]
   for(const [i,file] of files.entries()){
-    say('Looking at photo '+(i+1)+' of '+files.length+'… This can take a minute.')
+    say('Looking at photo '+(i+1)+' of '+files.length+'â€¦ This can take a minute.')
     let src
     try{src=await resize(file)}catch{errors.push('Could not open photo '+(i+1)+'. Try JPEG.');continue}
     const r=room(), list=update?pending(r):[]
     try{
       const spots=[]
+      if((manualOnly&&!update)||controller.signal.aborted)throw Error()
       for(let j=0;j<Math.max(1,list.length);j+=8){
-        const response=await fetch('/plan',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
+        const response=await fetch('/plan',{signal:controller.signal,method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
           images:(update?[r.src,src]:[src]).map(s=>s.split(',')[1]),tasks:list.slice(j,j+8).map(t=>t.action)
         })})
         if(!response.ok)throw Error()
@@ -129,7 +141,7 @@ async function load(input,update){
         for(const [index,t] of list.entries()){
           const dest=tasks.find(q=>q.n===t.n),match=spots.find(s=>s.index===index)
           if(match)dest.box=match.box
-          else if(confirm('I couldn’t find this in the new photo. Mark it done?\n\n'+t.action+'\n\nCancel keeps it on your list.'))dest.done=true
+          else if(confirm('I couldnâ€™t find this in the new photo. Mark it done?\n\n'+t.action+'\n\nCancel keeps it on your list.'))dest.done=true
         }
         change(()=>Object.assign(r,{src,tasks}))
       }else change(()=>{
@@ -138,10 +150,10 @@ async function load(input,update){
       })
     }catch{
       if(!update)change(()=>{state.rooms.push({src,tasks:[]});if(!i)state.at=state.rooms.length-1})
-      errors.push(update?'Comparison failed. Your previous photo and tasks are safe.':'Couldn’t analyze photo '+(i+1)+'. Use Add a task to mark a spot.')
+      if(!controller.signal.aborted&&(!manualOnly||update))errors.push(update?'Comparison failed. Your previous photo and tasks are safe.':'Couldnâ€™t analyze photo '+(i+1)+'. Use Add a task to mark a spot.')
     }
   }
-  busy=false;say(errors.join(' '));draw()
+  $('cancel').hidden=true;manualOnly=false;busy=false;say(errors.join(' '));draw()
 }
 $('files').onchange=e=>load(e.target,false)
 $('after').onchange=e=>load(e.target,true)
