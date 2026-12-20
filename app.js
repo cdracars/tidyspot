@@ -45,18 +45,19 @@ function draw(){
     ].map(([action,box],i)=>({action,box,n:i+1}))}))
   }else{
     const list=pending(r), t=list[0], done=r.tasks.length-list.length
+    const hasNext=state.rooms.some(other=>other!==r && pending(other).length>0)
     const [x,y,a,b]=t?.box||[0,0,0,0]
     v.innerHTML=`<nav><select id="which" aria-label="Current photo">${state.rooms.map((s,i)=>'<option value="'+i+'">Photo '+(i+1)+' · '+pending(s).length+' left</option>').join('')}</select><button class="plain" id="add">Add photos</button></nav>
     <div class="photo" id="frame"><img id="pic" alt="Current room">${t?'<div class="mark"><span>'+t.n+'</span></div>':''}</div>
     <nav><small>${done} of ${r.tasks.length} done</small><button class="plain" id="move" ${t?'':'hidden'}>${moving?'Cancel move':'Move marker'}</button></nav>
     <progress value="${done}" max="${r.tasks.length||1}"></progress>
     <h1 id="action"></h1>
-    <div class="row"><button id="undo" ${history.length?'':'disabled'}>Undo</button>${t?'<button id="skip">Skip</button><button class="primary" id="done">✓ Done</button>':'<button class="primary" id="next">Next photo</button>'}</div>
+    <div class="row"><button id="undo" ${history.length?'':'disabled'}>Undo</button>${t?'<button id="skip">Skip</button><button class="primary" id="done">✓ Done</button>':hasNext?'<button class="primary" id="next">Next photo</button>':''}</div>
     <footer><div class="row"><button id="manual" class="plain">Add a task</button><button id="update" ${!t||r.src.startsWith('/')?'hidden':''}>Update photo</button></div></footer>`
     $('pic').src=r.src
     $('which').value=state.at
     $('which').onchange=e=>{state.at=+e.target.value;save()}
-    $('action').textContent=moving?'Tap the object in the photo.':t?.action||(done?'This photo is finished.':'No tasks yet.')
+    $('action').textContent=moving?'Tap the object in the photo.':t?.action||(!done?'No tasks yet.':hasNext?'This photo is finished.':'All tasks done!')
     $('undo').onclick=()=>{state=history.pop();save()}
     $('manual').onclick=()=>{
       const action=prompt('What needs doing?')?.trim()
@@ -79,7 +80,7 @@ function draw(){
         if(list.length===1)advance()
       })
       $('update').onclick=()=>$('after').click()
-    }else $('next').onclick=advance
+    }else if(hasNext) $('next').onclick=advance
   }
   $('add').onclick=()=>{manualOnly=false;$('files').click()}
   $('view').inert=busy
