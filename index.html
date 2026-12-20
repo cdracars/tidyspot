@@ -1,0 +1,11 @@
+﻿<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tidyspot</title>
+<style>
+*{box-sizing:border-box}body{background:#f9f6ed;color:#203e36;margin:0;font:17px/1.45 system-ui}main{max-width:540px;margin:auto;padding:20px 19px 50px}header,nav,.row{display:flex;align-items:center;justify-content:space-between;gap:10px}header{margin-bottom:20px}b{font:bold 28px Georgia;letter-spacing:-1.4px}b:before{content:"✳";color:#dc5935;margin-right:7px}h1{font:normal 39px/1.06 Georgia;letter-spacing:-1.4px;margin:20px 0 12px}p,small{color:#52655c}button{background:#e6eadd;color:inherit;border:0;border-radius:16px;padding:13px 17px;font:600 16px system-ui;cursor:pointer;min-height:46px}button:disabled{opacity:.42}.primary{background:#155744;color:white;flex:1}.plain{background:none;padding:8px;text-decoration:underline;text-underline-offset:4px;font-size:14px}.wide{width:100%;margin:5px 0}.photo{position:relative;width:fit-content;margin:auto}.photo img{display:block;max-width:100%;max-height:48svh;border-radius:22px}.mark{position:absolute;border:3px solid #fff;outline:3px solid #ee582a;border-radius:14px;background:#ffb21f22;pointer-events:none}.mark span{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#b73811;color:white;min-width:31px;text-align:center;line-height:31px;border-radius:100%;font-weight:bold;box-shadow:0 0 0 2px white}nav{margin:12px 0}progress{width:100%;height:9px;accent-color:#166249}small{font-size:14px}#notice{font-weight:600;overflow-wrap:anywhere}#notice:empty{display:none}footer{margin-top:18px;border-top:1px solid #d3dacd;padding-top:10px}select{max-width:60%;padding:8px;background:transparent;border:1px solid #95aa99;border-radius:12px;color:inherit;font-size:16px}
+</style>
+<main><header><b>Tidyspot</b><button class="plain" id="clear" hidden>Clear session</button></header>
+<div id="notice" role="status"></div><section id="view"></section>
+<input id="files" type="file" accept="image/*" multiple hidden>
+<input id="after" type="file" accept="image/*" hidden>
+</main><script type="module" src="/app.js"></script></html>

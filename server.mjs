@@ -23,7 +23,7 @@ createServer(async(req,res)=>{
     'Choose up to four distinct visible loose objects to put away. Give one short concrete imperative action per object. No hazards, guessing trash or moving furniture. Use 0 for index.':
     'Compare the old scene to the new second image. Return only these unfinished actions, using their zero-based index, if the object is still visible in image two. Omit missing objects. '+JSON.stringify(tasks).slice(0,1500))+
     ' Return JSON {"spots":[{"index":0,"action":"Put the mug in the sink.","box":[100,200,300,400]}]}. Box tightly surrounds the object on the LAST image [left,top,right,bottom] scaled 0 to 1000. Empty spots if clear.'
-    const response=await fetch('http://127.0.0.1:'+(process.env.VISION_PORT||11434)+'/api/chat',{method:'POST',signal:AbortSignal.timeout(120000),body:JSON.stringify({model:'qwen3.5:9b',think:false,stream:false,format:'json',options:{temperature:0,num_predict:550,num_ctx:8192},messages:[{role:'user',content:prompt,images}]})})
+    const response=await fetch('http://127.0.0.1:'+(process.env.VISION_PORT||11434)+'/api/chat',{method:'POST',signal:AbortSignal.timeout(180000),body:JSON.stringify({model:'qwen3.5:9b',think:false,stream:false,format:'json',options:{num_gpu:process.env.CPU_ONLY?0:undefined,temperature:0,num_predict:550,num_ctx:8192},messages:[{role:'user',content:prompt,images}]})})
     const spots=JSON.parse((await response.json()).message.content).spots
     const valid=spots.filter(s=>typeof s.action==='string'&&s.action.trim()&&s.box?.length===4&&s.box.every(v=>Number.isFinite(v)&&v>=0&&v<=1000)&&s.box[2]>s.box[0]&&s.box[3]>s.box[1]).slice(0,8)
     if(spots.length&&!valid.length)throw Error()

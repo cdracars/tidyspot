@@ -1,0 +1,22 @@
+# Tidyspot
+
+Choose room photos and work through one object at a time. Try the illustrated sample without a model.
+
+## Run locally
+
+Use Node 24 and a local Ollama installation. Run each command from the project directory.
+
+    ollama pull qwen3.5:9b
+    node server.mjs
+
+Open http://127.0.0.1:3918/ on this computer. The server uses Ollama on loopback port 11434. Set VISION_PORT before launch for a different local port. For a phone, proxy the app through a trusted private HTTPS network such as Tailscale Serve. The app has no login. Anyone with network access to it can request inference. Keep it off the public internet.
+
+Photos are resized in the browser. IndexedDB stores the session on that device. The local server forwards JPEGs to local Ollama without writing them to disk. Clear session removes the browser record. Undo history lasts until reload. Each view has its own task list, so overlapping views can repeat objects.
+
+Move marker and tap the object to correct a box. Skip rotates tasks. Update photo compares the same view against unfinished tasks. Confirm missing items individually. Kept items may need a marker correction. Add a task works without inference. Check suggestions before acting.
+
+## Checks
+
+With the server running, run npm ci and node test.mjs. This uses installed Edge by default (set BROWSER to chrome for Chrome). It exercises a phone-sized touch viewport, two imports, marker movement, skip, undo, reload, follow-up and clearing using deterministic model responses. The scripted sequence checks known state transitions and confirmation dialogs directly. Random navigation and property fuzzing are deferred.
+
+Run node vision.mjs separately for one real inference on the original illustration. Inspect the reported boxes on a 0-1000 scale. The mug is near (250,370), the shirt near (290,810), and the books near (720,770). An illustration cannot establish accuracy on real rooms.

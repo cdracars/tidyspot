@@ -1,0 +1,52 @@
+import {chromium} from 'playwright-core'
+import assert from 'node:assert/strict'
+const browser=await chromium.launch({channel:process.env.BROWSER||'msedge'})
+try{
+ const p=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true})
+ p.setDefaultTimeout(5000)
+ const errors=[]
+ p.on('pageerror',e=>errors.push(e.message))
+ p.on('dialog',d=>d.accept())
+ const click=id=>p.locator('#'+id).click()
+ const action=()=>p.locator('#action').innerText()
+ await p.goto(process.env.APP_URL||'http://127.0.0.1:3918/')
+ await p.locator('#demo').waitFor()
+ const jpg=await p.locator('img').screenshot({type:'jpeg'})
+ await click('demo')
+ assert.match(await action(),/mug/)
+ await click('skip')
+ assert.match(await action(),/shirt/)
+ await click('undo')
+ await click('move')
+ await p.locator('#pic').click({position:{x:180,y:130}})
+ await click('done')
+ await p.reload()
+ assert.match(await action(),/shirt/)
+ await click('clear')
+ let calls=0
+ await p.route('**/plan',async route=>{
+   const {images,tasks}=route.request().postDataJSON()
+   calls++
+   if(images.length===2)assert.deepEqual(tasks,['Books','Shirt'])
+   const spots=images.length===2?[{index:0,action:'Books',box:[200,100,400,400]}]:['Mug','Books','Shirt'].map((action,index)=>({index,action,box:[100,100,300,400]}))
+   await route.fulfill({json:spots})
+ })
+ const file={name:'room.jpg',mimeType:'image/jpeg',buffer:jpg}
+ await p.locator('#files').setInputFiles([file,file])
+ await click('done')
+ await p.locator('#after').setInputFiles(file)
+ await p.waitForFunction(()=>document.querySelector('progress')?.value===2)
+ assert.equal(await action(),'Books')
+ assert.equal(await p.locator('.mark').evaluate(e=>e.style.left),'20%')
+ await click('undo')
+ assert.equal(await p.locator('progress').evaluate(e=>e.value),1)
+ await p.selectOption('#which','1')
+ assert.equal(await action(),'Mug')
+ assert.equal(calls,3)
+ assert.equal(await p.evaluate(()=>document.body.scrollWidth<=innerWidth),true)
+ await click('clear')
+ await p.reload()
+ await p.locator('#demo').waitFor()
+ assert.deepEqual(errors,[])
+ console.log('Mobile workflow passed')
+}finally{await browser.close()}
