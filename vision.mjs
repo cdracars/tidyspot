@@ -16,7 +16,7 @@ try{
  const spots=await plan()
  if(process.env.COMPARE && spots.length){
    // Remove the books from the original illustration.
-   await page.evaluate(()=>[...document.querySelectorAll('path')].slice(-4).forEach(node=>node.remove()))
+   await page.evaluate(()=>document.getElementById('books').remove())
    images.push((await page.locator('svg').screenshot({type:'jpeg'})).toString('base64'))
    await plan(spots.map(s=>s.action))
  }

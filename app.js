@@ -31,6 +31,22 @@ function save(){
   say('')
   draw()
 }
+let sampleArt
+async function showPhoto(img,r){
+  if(r.src!=='/room.svg')return img.src=r.src
+  try{
+    sampleArt??=fetch(r.src).then(response=>response.text())
+    const svg=new DOMParser().parseFromString(await sampleArt,'image/svg+xml')
+    const objects=['mug','shirt','books']
+    for(const task of r.tasks){
+      if(task.done && objects[task.n-1])svg.getElementById(objects[task.n-1])?.remove()
+    }
+    img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(new XMLSerializer().serializeToString(svg))
+  }catch{
+    sampleArt=null
+    img.src=r.src
+  }
+}
 function draw(){
   const r=room(), v=$('view')
   $('clear').hidden=!r
@@ -54,7 +70,7 @@ function draw(){
     <h1 id="action"></h1>
     <div class="row"><button id="undo" ${history.length?'':'disabled'}>Undo</button>${t?'<button id="skip">Skip</button><button class="primary" id="done">✓ Done</button>':hasNext?'<button class="primary" id="next">Next photo</button>':''}</div>
     <footer><div class="row"><button id="manual" class="plain">Add a task</button><button id="update" ${!t||r.src.startsWith('/')?'hidden':''}>Update photo</button></div></footer>`
-    $('pic').src=r.src
+    showPhoto($('pic'),r)
     $('which').value=state.at
     $('which').onchange=e=>{state.at=+e.target.value;save()}
     $('action').textContent=moving?'Tap the object in the photo.':t?.action||(!done?'No tasks yet.':hasNext?'This photo is finished.':'All tasks done!')

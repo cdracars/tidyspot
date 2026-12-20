@@ -12,11 +12,24 @@ try{
  await p.goto(process.env.APP_URL||'http://127.0.0.1:3918/')
  await p.locator('#demo').waitFor()
  const jpg=await p.locator('img').screenshot({type:'jpeg'})
+ const checkRoom=async expected=>{
+   await p.waitForFunction(()=>document.querySelector('#pic')?.naturalWidth===800)
+   const visible=await p.locator('#pic').evaluate(img=>{
+     const canvas=document.createElement('canvas')
+     canvas.width=800;canvas.height=600
+     const ctx=canvas.getContext('2d')
+     ctx.drawImage(img,0,0)
+     return [[198,220,212],[230,480,39],[560,416,52]].map(([x,y,red])=>ctx.getImageData(x,y,1,1).data[0]===red)
+   })
+   assert.deepEqual(visible,expected)
+ }
  await click('demo')
+ await checkRoom([true,true,true])
  assert.equal(await p.locator('#done').innerText(),'\u2713 Done')
  assert.match(await p.locator('#which').innerText(),/Photo 1 \u00b7 3 left/)
  assert.match(await action(),/mug/)
  await click('skip')
+ await checkRoom([true,true,true])
  assert.match(await action(),/shirt/)
  await click('undo')
  await click('move')
@@ -25,12 +38,16 @@ try{
  await p.waitForSelector('body:not([data-saving])')
  await p.reload()
  assert.match(await action(),/shirt/)
+ await checkRoom([false,true,true])
  await click('done')
+ await checkRoom([false,false,true])
  await click('done')
+ await checkRoom([false,false,false])
  assert.equal(await action(),'All tasks done!')
  assert.equal(await p.locator('#next').count(),0)
  await click('undo')
  assert.match(await action(),/books/)
+ await checkRoom([false,false,true])
  await click('clear')
  let calls=0
  await p.route('**/plan',async route=>{
