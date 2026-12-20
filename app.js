@@ -46,12 +46,12 @@ function draw(){
   }else{
     const list=pending(r), t=list[0], done=r.tasks.length-list.length
     const [x,y,a,b]=t?.box||[0,0,0,0]
-    v.innerHTML=`<nav><select id="which" aria-label="Current photo">${state.rooms.map((s,i)=>'<option value="'+i+'">Photo '+(i+1)+' Â· '+pending(s).length+' left</option>').join('')}</select><button class="plain" id="add">Add photos</button></nav>
+    v.innerHTML=`<nav><select id="which" aria-label="Current photo">${state.rooms.map((s,i)=>'<option value="'+i+'">Photo '+(i+1)+' · '+pending(s).length+' left</option>').join('')}</select><button class="plain" id="add">Add photos</button></nav>
     <div class="photo" id="frame"><img id="pic" alt="Current room">${t?'<div class="mark"><span>'+t.n+'</span></div>':''}</div>
     <nav><small>${done} of ${r.tasks.length} done</small><button class="plain" id="move" ${t?'':'hidden'}>${moving?'Cancel move':'Move marker'}</button></nav>
     <progress value="${done}" max="${r.tasks.length||1}"></progress>
     <h1 id="action"></h1>
-    <div class="row"><button id="undo" ${history.length?'':'disabled'}>Undo</button>${t?'<button id="skip">Skip</button><button class="primary" id="done">âœ“ Done</button>':'<button class="primary" id="next">Next photo</button>'}</div>
+    <div class="row"><button id="undo" ${history.length?'':'disabled'}>Undo</button>${t?'<button id="skip">Skip</button><button class="primary" id="done">✓ Done</button>':'<button class="primary" id="next">Next photo</button>'}</div>
     <footer><div class="row"><button id="manual" class="plain">Add a task</button><button id="update" ${!t||r.src.startsWith('/')?'hidden':''}>Update photo</button></div></footer>`
     $('pic').src=r.src
     $('which').value=state.at
@@ -122,7 +122,7 @@ async function load(input,update){
   busy=true;draw()
   const errors=[]
   for(const [i,file] of files.entries()){
-    say('Looking at photo '+(i+1)+' of '+files.length+'â€¦ This can take a minute.')
+    say('Looking at photo '+(i+1)+' of '+files.length+'… This can take a minute.')
     let src
     try{src=await resize(file)}catch{errors.push('Could not open photo '+(i+1)+'. Try JPEG.');continue}
     const r=room(), list=update?pending(r):[]
@@ -141,7 +141,7 @@ async function load(input,update){
         for(const [index,t] of list.entries()){
           const dest=tasks.find(q=>q.n===t.n),match=spots.find(s=>s.index===index)
           if(match)dest.box=match.box
-          else if(confirm('I couldnâ€™t find this in the new photo. Mark it done?\n\n'+t.action+'\n\nCancel keeps it on your list.'))dest.done=true
+          else if(confirm('I couldn’t find this in the new photo. Mark it done?\n\n'+t.action+'\n\nCancel keeps it on your list.'))dest.done=true
         }
         change(()=>Object.assign(r,{src,tasks}))
       }else change(()=>{
@@ -150,7 +150,7 @@ async function load(input,update){
       })
     }catch{
       if(!update)change(()=>{state.rooms.push({src,tasks:[]});if(!i)state.at=state.rooms.length-1})
-      if(!controller.signal.aborted&&(!manualOnly||update))errors.push(update?'Comparison failed. Your previous photo and tasks are safe.':'Couldnâ€™t analyze photo '+(i+1)+'. Use Add a task to mark a spot.')
+      if(!controller.signal.aborted&&(!manualOnly||update))errors.push(update?'Comparison failed. Your previous photo and tasks are safe.':'Couldn’t analyze photo '+(i+1)+'. Use Add a task to mark a spot.')
     }
   }
   $('cancel').hidden=true;manualOnly=false;busy=false;say(errors.join(' '));draw()

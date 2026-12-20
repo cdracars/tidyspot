@@ -13,6 +13,8 @@ try{
  await p.locator('#demo').waitFor()
  const jpg=await p.locator('img').screenshot({type:'jpeg'})
  await click('demo')
+ assert.equal(await p.locator('#done').innerText(),'\u2713 Done')
+ assert.match(await p.locator('#which').innerText(),/Photo 1 \u00b7 3 left/)
  assert.match(await action(),/mug/)
  await click('skip')
  assert.match(await action(),/shirt/)
