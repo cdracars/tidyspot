@@ -7,7 +7,7 @@ try{
  const images=[jpg.toString('base64')]
  async function plan(tasks=[]){
  const start=Date.now()
- const res=await fetch('http://127.0.0.1:3918/plan',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({images,tasks})})
+ const res=await fetch('http://127.0.0.1:3918/plan',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({images:images.slice(-1),tasks})})
  const body=await res.text()
  console.log(Date.now()-start,res.status,body)
  if(!res.ok)throw Error('Vision service failed')

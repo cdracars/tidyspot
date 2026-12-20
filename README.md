@@ -15,6 +15,14 @@ Photos are resized in the browser. IndexedDB stores the session on that device. 
 
 Move marker and tap the object to correct a box. Skip rotates tasks. Update photo compares the same view against unfinished tasks. Confirm missing items individually. Kept items may need a marker correction. Choose photos to mark myself bypasses inference. Stop waiting cancels the browser request and keeps imported photos for manual tasks. An in-flight server request can still finish. Check suggestions before acting.
 
+## Restart on Windows
+
+For a dedicated CPU instance, run this in a fresh PowerShell process from the project directory.
+
+    powershell.exe -NoProfile -File .\start.ps1 -Models "$HOME\.ollama\models"
+
+Omit -Models to use the existing cache in %LOCALAPPDATA%\Tidyspot\models. The launcher checks for the model on port 13918 and the app on port 3918 before starting missing processes. It leaves running services unchanged. It does not configure network sharing or sign-in startup.
+
 ## Checks
 
 With the server running, run npm ci and node test.mjs. This uses installed Edge by default (set BROWSER to chrome for Chrome). It exercises a phone-sized touch viewport, two imports, marker movement, skip, undo, reload, follow-up and clearing using deterministic model responses. The scripted sequence checks known state transitions and confirmation dialogs directly. Random navigation and property fuzzing are deferred.

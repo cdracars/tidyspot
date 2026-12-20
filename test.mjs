@@ -28,8 +28,9 @@ try{
  await p.route('**/plan',async route=>{
    const {images,tasks}=route.request().postDataJSON()
    calls++
-   if(images.length===2)assert.deepEqual(tasks,['Books','Shirt'])
-   const spots=images.length===2?[{index:0,action:'Books',box:[200,100,400,400]}]:['Mug','Books','Shirt'].map((action,index)=>({index,action,box:[100,100,300,400]}))
+   assert.equal(images.length,1)
+   if(calls===3)assert.deepEqual(tasks,['Books','Shirt'])
+   const spots=calls===3?[{index:0,action:'Books',box:[200,100,400,400]}]:['Mug','Books','Shirt'].map((action,index)=>({index,action,box:[100,100,300,400]}))
    await route.fulfill({json:spots})
  })
  const file={name:'room.jpg',mimeType:'image/jpeg',buffer:jpg}

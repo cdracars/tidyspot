@@ -131,7 +131,7 @@ async function load(input,update){
       if((manualOnly&&!update)||controller.signal.aborted)throw Error()
       for(let j=0;j<Math.max(1,list.length);j+=8){
         const response=await fetch('/plan',{signal:controller.signal,method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
-          images:(update?[r.src,src]:[src]).map(s=>s.split(',')[1]),tasks:list.slice(j,j+8).map(t=>t.action)
+          images:[src.split(',')[1]],tasks:list.slice(j,j+8).map(t=>t.action)
         })})
         if(!response.ok)throw Error()
         for(const s of await response.json())spots.push({...s,index:s.index+j})
