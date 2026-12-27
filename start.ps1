@@ -20,7 +20,7 @@ function Wait-Ready([string]$Uri, [string]$Expected, $Process) {
 }
 $api = "http://127.0.0.1:$VisionPort/api/tags"
 $app = 'http://127.0.0.1:3918/'
-if (!(Test-Endpoint $api 'qwen3\.5:9b')) {
+if (!$env:TIDYSPOT_VISION_URL -and !(Test-Endpoint $api 'qwen3\.5:9b')) {
   if (Test-Endpoint $api 'models') { throw "Existing Ollama server lacks qwen3.5:9b." }
   if (!(Test-Path (Join-Path $Models 'manifests/registry.ollama.ai/library/qwen3.5/9b'))) {
     throw 'Pass -Models pointing to an Ollama models folder containing qwen3.5:9b.'

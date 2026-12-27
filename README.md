@@ -23,6 +23,10 @@ For a dedicated CPU instance, run this in a fresh PowerShell process from the pr
 
 Omit -Models to use the folder set by TIDYSPOT_MODELS, or the existing cache in %LOCALAPPDATA%\Tidyspot\models when that variable is unset. The launcher checks for the model on port 13918 and the app on port 3918 before starting missing processes. It leaves running services unchanged. It does not configure network sharing or sign-in startup.
 
+## Local Strata vision
+
+Start a Strata model with image reading enabled, then set `TIDYSPOT_VISION_URL` to its local HTTP chat completions endpoint (for example, `http://127.0.0.1:13920/v1/chat/completions`) and `TIDYSPOT_VISION_MODEL` to its model name before starting Tidyspot. The launcher skips starting Ollama when this endpoint is configured. Only loopback HTTP endpoints are accepted. Restart Tidyspot after changing these variables. Keep Strata running while using photo analysis.
+
 ## Checks
 
 With the server running, run npm ci and node test.mjs. This uses installed Edge by default (set BROWSER to chrome for Chrome). It exercises a phone-sized touch viewport, two imports, marker movement, skip, undo, reload, follow-up and clearing using deterministic model responses. The scripted sequence checks known state transitions and confirmation dialogs directly. Random navigation and property fuzzing are deferred.
