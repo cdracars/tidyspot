@@ -1,6 +1,6 @@
 # Start a private, CPU-only instance using an existing local Ollama model cache.
 param(
-  [string]$Models = (Join-Path $env:LOCALAPPDATA 'Tidyspot/models'),
+  [string]$Models = $(if ($env:TIDYSPOT_MODELS) { $env:TIDYSPOT_MODELS } else { Join-Path $env:LOCALAPPDATA 'Tidyspot/models' }),
   [int]$VisionPort = 13918
 )
 $ErrorActionPreference = 'Stop'

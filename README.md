@@ -21,7 +21,7 @@ For a dedicated CPU instance, run this in a fresh PowerShell process from the pr
 
     powershell.exe -NoProfile -File .\start.ps1 -Models "$HOME\.ollama\models"
 
-Omit -Models to use the existing cache in %LOCALAPPDATA%\Tidyspot\models. The launcher checks for the model on port 13918 and the app on port 3918 before starting missing processes. It leaves running services unchanged. It does not configure network sharing or sign-in startup.
+Omit -Models to use the folder set by TIDYSPOT_MODELS, or the existing cache in %LOCALAPPDATA%\Tidyspot\models when that variable is unset. The launcher checks for the model on port 13918 and the app on port 3918 before starting missing processes. It leaves running services unchanged. It does not configure network sharing or sign-in startup.
 
 ## Checks
 
